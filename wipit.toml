@@ -1,0 +1,84 @@
+[general]
+host = "127.0.0.1"
+port = 8765
+database_path = "./data/wipit.db"
+
+[ollama]
+base_url = "http://localhost:11434"
+chat_model = "phi4-mini:latest"
+embed_model = "bge-m3:latest"
+request_timeout_seconds = 120   # longest the model may stay silent (output is streamed)
+max_total_seconds = 900         # hard cap for one call
+num_ctx = 4096                  # context window; bigger uses more RAM
+keep_alive = "5m"               # how long the chat model stays loaded after a call
+min_free_ram_gb = 0.6           # refuse to load a model that would not fit, instead of freezing the PC
+num_thread = 8                  # measured on this laptop: reading the prompt is compute-bound and likes more threads, writing is memory-bound and does not; lower it if the PC feels sluggish while a document is read
+
+[reconciliation]
+auto_transition_threshold = 0.85
+review_flag_threshold = 0.60
+top_k_candidates = 3
+author_affinity_boost = 0.10
+
+[git_observer]
+mode = "hook"  # "hook" | "poll" | "watch"
+poll_interval_seconds = 30
+
+[sanitizer]
+max_diff_tokens = 4000
+redact_secrets = true
+ignored_extensions = [
+    ".lock", ".min.js", ".min.css", ".map", ".wasm", 
+    ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", 
+    ".woff", ".woff2", ".ttf", ".eot", ".pdf"
+]
+ignored_filenames = [
+    "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
+    "poetry.lock", "cargo.lock", "composer.lock", "gemfile.lock"
+]
+ignored_paths = [
+    "node_modules/", "dist/", "build/", ".next/", 
+    "__pycache__/", ".venv/", "vendor/", ".git/"
+]
+
+# ---------------------------------------------------------------------------
+# AI providers & routing (docs/improve02.md §4.2)
+# Local Ollama ("local") is always available and is the default for every task.
+# Cloud providers are OPTIONAL and are only used when (1) routed below AND
+# (2) the project has granted consent in its settings.
+# API keys are NEVER written here: put them in an environment variable or in
+# data/secrets.toml (gitignored), e.g.   WIPIT_GROK_API_KEY = "..."
+# Base URLs / model ids change over time: check the provider's current docs.
+# Free tiers may allow the provider to use submitted content for training.
+# ---------------------------------------------------------------------------
+# [ai.providers.grok]
+# type = "openai_compatible"
+# base_url = "https://api.x.ai/v1"                                     # verify in xAI docs
+# model = "<model id from xAI docs>"
+# api_key_env = "WIPIT_GROK_API_KEY"
+# rpm_limit = 10
+# rpd_limit = 200
+# context_tokens = 32000
+#
+[ai.providers.gemini]
+type = "openai_compatible"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"   # Google's OpenAI-compatible endpoint
+model = "gemini-3.8-flash"            # confirm with: GET /v1beta/openai/models (see README)
+fallback_models = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]  # used when the model above is overloaded
+api_key_env = "WIPIT_GEMINI_API_KEY"  # read from the environment, the repo-root .env or data/secrets.toml, never from here
+json_mode = false                     # prompts demand JSON; WIPIT validates and repairs once
+rpm_limit = 10                        # conservative; Google's own 429s are also honoured
+rpd_limit = 250
+context_tokens = 200000
+timeout_seconds = 90
+
+# Document understanding goes to Gemini first, then falls back to local Ollama.
+# Commit analysis is NOT listed here, so code changes stay on this machine.
+# Each project must still opt in: Project settings -> "Requirement documents".
+[ai.routing]
+doc_classify = ["gemini", "local"]
+req_extract  = ["gemini", "local"]
+decompose    = ["gemini", "local"]
+plan_understand = ["gemini", "local"]
+plan_features   = ["gemini", "local"]
+plan_tasks      = ["gemini", "local"]
