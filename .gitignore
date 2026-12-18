@@ -1,0 +1,116 @@
+# ==============================================================================
+# BanaoExpress-WIPIT .gitignore
+# ==============================================================================
+
+# Playwright, Puppeteer & Test Artifacts
+.playwright-mcp/
+.playwright/
+playwright/
+playwright-report/
+playwright/.cache/
+test-results/
+blob-report/
+mcp-results/
+screenshots/
+*.screenshot.png
+*.trace
+*.webm
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+!.env.template
+secrets.toml
+**/secrets.toml
+*.pem
+*.key
+*.crt
+*serviceAccountKey*.json
+*firebase-admin-key*.json
+.wipit_token
+
+# Database & Runtime Data
+data/*
+!data/.gitkeep
+backend/data/*
+!backend/data/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.db.bak-*
+*.sqlite
+*.sqlite3
+wipit.db
+
+# Logs & Diagnostic Outputs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Testing, Coverage & Linters
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Node & Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.next/
+.next/
+.turbo/
+.vite/
+frontend/.vite/
+.eslintcache
+.parcel-cache/
+
+# Operating System & IDEs
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.bak
