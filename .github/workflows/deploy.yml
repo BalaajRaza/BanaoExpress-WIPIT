@@ -1,0 +1,163 @@
+name: Deploy
+
+# Test, build, then ship: backend to Render (deploy hook), frontend to Cloudflare Pages.
+# Each deploy step is skipped until its secrets exist, so this workflow is safe to merge before setup is done.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   RENDER_DEPLOY_HOOK_URL   Render > wipit-api > Settings > Deploy Hook. Turn off Render's own auto-deploy,
+#                            or every push deploys twice.
+#   CLOUDFLARE_API_TOKEN     token with "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID
+# Repository variables:
+#   VITE_API_URL             https://api.wipit.dev/api/v1
+#   VITE_CF_BEACON_TOKEN     optional: Cloudflare Web Analytics token (public). Loads only after cookie consent.
+#   CF_PAGES_PROJECT_SITE    Pages project serving wipit.dev      (e.g. wipit-site)
+#   CF_PAGES_PROJECT_APP     Pages project serving app.wipit.dev  (e.g. wipit-app)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false  # never cut a deploy off halfway
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      # Throwaway PostgreSQL so the migrations are proven on the same engine as Supabase.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      WIPIT_TEST_PG_MIGRATIONS_URL: postgresql+psycopg2://postgres:test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tests inspect real git history of this repository
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Configure git identity for tests that create commits
+        run: |
+          git config --global user.name "WIPIT CI"
+          git config --global user.email "ci@wipit.local"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  # Moved here from ci.yml (which now runs on pull requests only) so a push to main still gets them.
+  secret-scan:
+    name: No API keys committed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python backend/scripts/check_secrets.py
+
+  benchmark-gate:
+    name: Reconciliation benchmark (no regression vs baseline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt
+      - name: Run offline benchmark (heuristic fallback path, no Ollama)
+        run: python wipit.py evaluate --json-out "$RUNNER_TEMP/current.json"
+      - name: Compare against committed baseline
+        run: python backend/scripts/check_benchmark.py docs/benchmarks/baseline.json "$RUNNER_TEMP/current.json"
+
+  backend-image:
+    name: Backend Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t wipit-api:ci backend
+
+  frontend-build:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_CF_BEACON_TOKEN: ${{ vars.VITE_CF_BEACON_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  deploy-backend:
+    name: Deploy API to Render
+    needs: [backend-tests, secret-scan, benchmark-gate, backend-image]
+    runs-on: ubuntu-latest
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Trigger Render deploy hook
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+      - name: Render not configured
+        if: env.RENDER_DEPLOY_HOOK_URL == ''
+        run: echo "::notice::RENDER_DEPLOY_HOOK_URL is not set; skipped the backend deploy."
+
+  deploy-frontend:
+    name: Deploy frontend to Cloudflare Pages
+    needs: [backend-tests, secret-scan, frontend-build]
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SITE_PROJECT: ${{ vars.CF_PAGES_PROJECT_SITE }}
+      APP_PROJECT: ${{ vars.CF_PAGES_PROJECT_APP }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist
+      - name: Deploy wipit.dev
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.SITE_PROJECT != ''
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd  # v3.15.0
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT_SITE }} --branch=main
+      - name: Deploy app.wipit.dev
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.APP_PROJECT != ''
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd  # v3.15.0
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT_APP }} --branch=main
+      - name: Cloudflare not configured
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN is not set; skipped the frontend deploy."
