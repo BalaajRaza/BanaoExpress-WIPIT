@@ -1,0 +1,12 @@
+# Keep local state, secrets and caches out of the image.
+data/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+tests/
+*.db
+*.db-*
+.env
+.env.*
+secrets.toml
+wipit.toml
