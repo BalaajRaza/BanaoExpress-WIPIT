@@ -1,0 +1,3 @@
+# Cloudflare Pages. Intentionally no rules: the app's views live in the URL hash on "/", and its other real paths
+# (/privacy, /terms, /contact, /thanks, /auth/*/callback) are copies of index.html written at build time by
+# vite.config.ts. A rewrite to /index.html here would become a 308 redirect to "/". Any other path gets 404.html.

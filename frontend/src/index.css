@@ -1,0 +1,223 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Two palettes share Tailwind's colour names (see tailwind.config.js).
+ * :root is the app (Swiss grid: warm paper, black ink, violet for every live state).
+ * html.site-classic is the marketing site and legal pages, which keep their original slate and violet.
+ */
+:root {
+  --slate-50: 250 250 248;
+  --slate-100: 242 242 238;
+  --slate-200: 228 228 224;
+  --slate-300: 207 207 202;
+  --slate-400: 138 138 148;
+  --slate-500: 106 106 118;
+  --slate-600: 74 74 85;
+  --slate-700: 46 46 54;
+  --slate-800: 30 30 36;
+  --slate-900: 17 17 20;
+  --slate-950: 8 8 10;
+
+  --violet-50: 246 243 255;
+  --violet-100: 238 232 255;
+  --violet-200: 229 221 255;
+  --violet-300: 199 182 255;
+  --violet-400: 164 139 255;
+  --violet-500: 140 112 255;
+  --violet-600: 109 74 255;
+  --violet-700: 91 55 238;
+  --violet-800: 74 40 200;
+  --violet-900: 58 31 156;
+  --violet-950: 34 18 96;
+
+  --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk';
+  --font-display: 'Schibsted Grotesk Variable', 'Schibsted Grotesk';
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono';
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.site-classic {
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+
+  --violet-50: 245 243 255;
+  --violet-100: 237 233 254;
+  --violet-200: 221 214 254;
+  --violet-300: 196 181 253;
+  --violet-400: 167 139 250;
+  --violet-500: 139 92 246;
+  --violet-600: 124 58 237;
+  --violet-700: 109 40 217;
+  --violet-800: 91 33 182;
+  --violet-900: 76 29 149;
+  --violet-950: 46 16 101;
+
+  --font-sans: Geist;
+  --font-display: 'Bricolage Grotesque', Geist;
+  --font-mono: 'Geist Mono';
+}
+
+@layer base {
+  html, body {
+    font-family: var(--font-sans), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    @apply bg-slate-50 text-slate-800 overflow-x-hidden antialiased;
+    font-feature-settings: 'ss01' on;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+    @apply transition-colors duration-150;
+  }
+
+  input, textarea { caret-color: theme('colors.purple.600'); }
+
+  ::selection { background: rgb(var(--violet-600)); color: #fff; }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.purple.600');
+    outline-offset: 2px;
+  }
+
+  a { text-underline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--slate-300)); border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--slate-400)); background-clip: content-box; }
+.rail-scroll::-webkit-scrollbar-thumb { background: #2E2E36; background-clip: content-box; }
+
+/* Primary buttons: violet with a faint top light, deepening on hover. */
+.shiny-btn,
+.shiny-purple-pill {
+  background: linear-gradient(180deg, rgb(var(--violet-500)) 0%, rgb(var(--violet-600)) 55%);
+  transition: background-color 0.15s ease, box-shadow 0.2s var(--ease-out), transform 0.15s ease;
+}
+.shiny-btn:hover { background: linear-gradient(180deg, rgb(var(--violet-600)) 0%, rgb(var(--violet-700)) 60%); }
+.shiny-btn:active { transform: translateY(1px); }
+
+.mono { font-family: var(--font-mono), ui-monospace, monospace; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Stable artifact codes (R-04, F-2, T-17): the same mono label wherever the artifact appears. */
+.code-tag {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Glass: only for surfaces that float over the work (menus, popovers, the command palette, the top bar while
+ * content scrolls beneath it), so the page stays legible through them.
+ */
+.glass {
+  background: rgb(255 255 255 / 0.9);
+  -webkit-backdrop-filter: saturate(1.6) blur(22px);
+  backdrop-filter: saturate(1.6) blur(22px);
+}
+.glass-dark {
+  background: rgb(17 17 20 / 0.86);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+  backdrop-filter: saturate(1.4) blur(18px);
+}
+
+/*
+ * Menus and popovers grow out of the control that opened them and fold back into it.
+ * Set the origin with style={{ transformOrigin }} or the .from-* helpers; components/Common/Pop.tsx toggles state.
+ */
+.pop {
+  transform-origin: var(--pop-origin, top right);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    filter 220ms var(--ease-out);
+  will-change: transform, opacity;
+}
+.pop[data-state='closed'] { opacity: 0; transform: scale(0.92) translateY(-4px); filter: blur(2px); pointer-events: none; }
+.pop[data-state='open'] { opacity: 1; transform: none; filter: none; }
+.pop.from-top-left { --pop-origin: top left; }
+.pop.from-top { --pop-origin: top center; }
+.pop.from-bottom-left { --pop-origin: bottom left; }
+.pop.from-bottom-left[data-state='closed'] { transform: scale(0.92) translateY(4px); }
+
+/* Side sheets (task drawer, profile) slide from the edge they belong to. */
+.sheet { transition: transform 280ms var(--ease-out), opacity 200ms ease; }
+.sheet[data-state='closed'] { transform: translateX(24px); opacity: 0; }
+.scrim { transition: opacity 220ms ease, backdrop-filter 220ms ease; }
+.scrim[data-state='closed'] { opacity: 0; }
+
+/* A paper-light wash for page heads: one direction, very low contrast. */
+.wash {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(var(--violet-100) / 0.55) 0%, transparent 55%),
+    linear-gradient(180deg, #FFFFFF 0%, rgb(var(--slate-50)) 100%);
+}
+
+/* Highlighter: a quote in the source text that became a requirement. */
+.hl {
+  background: linear-gradient(180deg, transparent 8%, rgb(var(--violet-200)) 8%, rgb(var(--violet-200)) 92%, transparent 92%);
+  border-radius: 2px;
+  padding: 0 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background 200ms ease, color 200ms ease;
+}
+.hl-hot { background: rgb(var(--violet-600)); color: #fff; }
+
+/* Skeleton rows while data loads. */
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--slate-100)) 0%, rgb(var(--slate-200)) 40%, rgb(var(--slate-100)) 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 6px;
+}
+
+/*
+ * Dialogs: every app modal sits on a dimmed, slightly blurred scrim and rises into place from just below centre.
+ * (Selector matches the scrims the components already use, so each dialog gets the same entrance.)
+ */
+.fixed.inset-0[class*="bg-slate-900/"] {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: scrim-in 200ms ease both;
+}
+.fixed.inset-0[class*="bg-slate-900/"] > :not(.fixed) {
+  animation: dialog-in 280ms var(--ease-out) both;
+}
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Landing page: its own cursor replaces the system one (components/Landing/LandingCursor.tsx). */
+.lp-cursor-none,
+.lp-cursor-none * {
+  cursor: none !important;
+}

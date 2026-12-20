@@ -1,0 +1,124 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'DM Sans';src:url(/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2);font-weight:100 1000}
+@font-face{font-family:'Bricolage Grotesque';src:url(/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:'JetBrains Mono';src:url(/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+</style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:1000px;overflow:hidden;font-family:'DM Sans',sans-serif}
+.mac{height:34px;display:flex;align-items:center;gap:26px;padding:0 22px;font-size:17px;font-weight:500}
+/* code */
+#code{background:#0d1017;color:#c9d1d9;height:1000px}
+#code .mac{background:#05070b;color:#d0d4dc}
+.ide{display:grid;grid-template-columns:64px 300px 1fr;height:966px}
+.act{background:#0a0d13;border-right:1px solid #1a1f29;display:flex;flex-direction:column;align-items:center;gap:30px;padding-top:24px}
+.act i{width:26px;height:26px;border:2.5px solid #4b5363;border-radius:6px;display:block}
+.act i.on{border-color:#c9d1d9}
+.tree{background:#0b0e14;border-right:1px solid #1a1f29;padding:18px 0;font-size:19px;color:#8b93a3}
+.tree div{padding:5px 22px;white-space:pre}
+.tree .sel{background:#1b2130;color:#e6edf3}
+.tree h6{font-size:14px;letter-spacing:.08em;color:#6b7383;padding:0 22px 12px;font-weight:600}
+.ed{display:flex;flex-direction:column}
+.tabs{display:flex;background:#0a0d13;border-bottom:1px solid #1a1f29;font-size:18px}
+.tabs span{padding:13px 26px;color:#7d8594;border-right:1px solid #1a1f29}
+.tabs .on{background:#0d1017;color:#e6edf3;border-top:2px solid #8b5cf6}
+pre{font-family:'JetBrains Mono',monospace;font-size:21px;line-height:1.62;padding:18px 0;flex:1}
+pre div{display:flex;white-space:pre}
+pre b{font-weight:400;width:72px;text-align:right;padding-right:26px;color:#4b5363}
+pre .add{background:rgba(46,160,67,.14)}
+.k{color:#c792ea}.s{color:#9ece6a}.f{color:#7dcfff}.c{color:#5c6577;font-style:italic}.p{color:#8b93a3}.n{color:#ff9e64}
+.term{height:250px;background:#080a0f;border-top:1px solid #1a1f29;font-family:'JetBrains Mono',monospace;font-size:19px;line-height:1.65;padding:14px 26px;color:#a9b1bf}
+.term .t{font-family:'DM Sans';font-size:15px;color:#6b7383;letter-spacing:.06em;margin-bottom:6px}
+.g{color:#3fb950}.y{color:#e3b341}
+/* board */
+#board{background:#f6f5fb;color:#0f172a;height:1000px}
+#board .mac{background:#e9e7f1;color:#1e1b2e}
+.top{height:76px;background:#fff;border-bottom:1px solid #e4e2ee;display:flex;align-items:center;gap:20px;padding:0 32px}
+.top img{height:34px}
+.top .nm{font-family:'Bricolage Grotesque';font-weight:700;font-size:26px}
+.top .pj{font-size:19px;color:#64607a;padding:7px 14px;border:1px solid #e4e2ee;border-radius:10px}
+.top .sync{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:18px;color:#3f3b55}
+.top .sync b{font-family:'JetBrains Mono';font-weight:500;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:5px 10px;border-radius:8px}
+.av{width:38px;height:38px;border-radius:10px;background:#7c3aed;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.wrap{display:grid;grid-template-columns:230px 1fr;height:890px;zoom:1.16}
+.side{background:#fff;border-right:1px solid #e4e2ee;padding:22px 16px;font-size:19px;color:#4b4763}
+.side div{padding:11px 14px;border-radius:10px;margin-bottom:4px}
+.side .on{background:#f1ecff;color:#5b21b6;font-weight:600}
+.main{padding:26px 30px}
+.main h1{font-family:'Bricolage Grotesque';font-size:34px;letter-spacing:-.02em}
+.main .sub{font-size:18px;color:#6b6785;margin:6px 0 22px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.col{background:#efedf6;border-radius:16px;padding:14px}
+.col h3{font-size:18px;font-weight:600;color:#3f3b55;display:flex;justify-content:space-between;margin:2px 4px 12px}
+.col h3 span{font-family:'JetBrains Mono';font-weight:500;color:#8a85a3}
+.card{background:#fff;border:1px solid #e4e2ee;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.card .id{font-family:'JetBrains Mono';font-size:15px;color:#8a85a3;display:flex;justify-content:space-between;align-items:center}
+.card p{font-size:19px;font-weight:600;margin:7px 0 10px;line-height:1.3}
+.card .ft{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#6b6785}
+.card .ft .av{width:30px;height:30px;font-size:12px}
+.hl{border:2px solid #8b5cf6;box-shadow:0 10px 30px -10px rgba(124,58,237,.45)}
+.crit{font-size:16px;color:#3f3b55;margin:0 0 10px;list-style:none}
+.crit li{display:flex;gap:8px;margin-bottom:5px}
+.ok{color:#059669;font-weight:700}.no{color:#b6b2c8}
+.chip{font-family:'JetBrains Mono';font-size:14px;padding:3px 8px;border-radius:7px;border:1px solid}
+.ch-v{color:#6d28d9;border-color:#ddd6fe;background:#f5f3ff}.ch-g{color:#047857;border-color:#a7f3d0;background:#ecfdf5}
+.feed{margin-top:8px;background:#fff;border:1px solid #e4e2ee;border-radius:14px;padding:14px 18px;font-size:17px;color:#3f3b55;display:flex;gap:18px;align-items:center}
+.feed code{font-family:'JetBrains Mono';color:#b45309}
+</style></head><body>
+<div id="code" style="display:none">
+  <div class="mac"><span></span><b>Code</b><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Terminal</span><span style="margin-left:auto">Thu 9:41 PM</span></div>
+  <div class="ide">
+    <div class="act"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="tree"><h6>EXPLORER</h6>
+      <div>▾ wipit-api</div><div>  ▾ src</div><div>    ▾ api</div><div>      ▾ auth</div><div class="sel">          middleware.ts</div><div>          session.ts</div><div>          refresh.ts</div><div>        users.ts</div><div>        billing.ts</div><div>    ▾ lib</div><div>        jwt.ts</div><div>        redis.ts</div><div>  ▾ tests</div><div>      auth.test.ts</div><div>      users.test.ts</div><div>  package.json</div><div>  tsconfig.json</div>
+    </div>
+    <div class="ed">
+      <div class="tabs"><span class="on">middleware.ts</span><span>jwt.ts</span><span>auth.test.ts</span></div>
+<pre><div><b>1</b><span><span class="k">import</span> { Router } <span class="k">from</span> <span class="s">'express'</span>;</span></div><div><b>2</b><span><span class="k">import</span> { verifyToken } <span class="k">from</span> <span class="s">'../lib/jwt'</span>;</span></div><div><b>3</b><span><span class="k">import</span> { rateLimit } <span class="k">from</span> <span class="s">'./rateLimit'</span>;</span></div><div><b>4</b><span></span></div><div><b>5</b><span class="c">// TASK-102: API authentication</span></div><div><b>6</b><span><span class="k">export const</span> <span class="f">requireAuth</span> = <span class="k">async</span> (req, res, next) <span class="p">=&gt;</span> {</span></div><div><b>7</b><span>  <span class="k">const</span> header = req.headers.authorization ?? <span class="s">''</span>;</span></div><div><b>8</b><span>  <span class="k">const</span> token = header.<span class="f">replace</span>(<span class="s">'Bearer '</span>, <span class="s">''</span>);</span></div><div class="add"><b>9</b><span>  <span class="k">if</span> (!token) <span class="k">return</span> res.<span class="f">status</span>(<span class="n">401</span>).<span class="f">json</span>({ error: <span class="s">'missing token'</span> });</span></div><div class="add"><b>10</b><span></span></div><div class="add"><b>11</b><span>  <span class="k">const</span> claims = <span class="k">await</span> <span class="f">verifyToken</span>(token);</span></div><div class="add"><b>12</b><span>  <span class="k">if</span> (!claims) <span class="k">return</span> res.<span class="f">status</span>(<span class="n">401</span>).<span class="f">json</span>({ error: <span class="s">'invalid token'</span> });</span></div><div class="add"><b>13</b><span>  req.user = claims.sub;</span></div><div><b>14</b><span>  <span class="f">next</span>();</span></div><div><b>15</b><span>};</span></div><div><b>16</b><span></span></div><div><b>17</b><span>router.<span class="f">use</span>(<span class="s">'/api'</span>, <span class="f">rateLimit</span>({ max: <span class="n">100</span> }), requireAuth);</span></div><div><b>18</b><span>router.<span class="f">post</span>(<span class="s">'/auth/refresh'</span>, refresh);</span></div></pre>
+      <div class="term"><div class="t">TERMINAL</div>
+        <div><span class="g">➜</span> wipit-api git:(<span class="y">main</span>) git commit -m "feat(auth): verify bearer tokens on /api routes"</div>
+        <div>[main <span class="y">dc2663a</span>] feat(auth): verify bearer tokens on /api routes</div>
+        <div style="color:#6b7383"> 3 files changed, 48 insertions(+), 6 deletions(-)</div>
+        <div><span class="g">➜</span> wipit-api git:(<span class="y">main</span>) git push origin main</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="board" style="display:none">
+  <div class="mac"><span></span><b>Chrome</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span style="margin-left:auto">Thu 9:41 PM</span></div>
+  <div class="top"><img src="/WIPIT_logo.png"><span class="nm">WIPit</span><span class="pj">Checkout v2</span>
+    <div class="sync">Board matches code <b>98.7%</b><span class="av">BR</span></div></div>
+  <div class="wrap">
+    <div class="side"><div>Overview</div><div class="on">Board</div><div>Requirements</div><div>Code</div><div>Reviews</div><div>Team</div></div>
+    <div class="main"><h1>Sprint 14</h1><div class="sub">Nov 24 to Dec 5, 42 tasks, 0 moved by hand</div>
+      <div class="cols">
+        <div class="col"><h3>To do <span>6</span></h3>
+          <div class="card"><div class="id">TASK-118</div><p>Password reset email</p><div class="ft"><span>Backend</span><span class="av">SN</span></div></div>
+          <div class="card"><div class="id">TASK-121</div><p>Session timeout banner</p><div class="ft"><span>Frontend</span><span class="av" style="background:#0891b2">AK</span></div></div>
+          <div class="card"><div class="id">TASK-130</div><p>Audit log export</p><div class="ft"><span>Backend</span><span class="av">MO</span></div></div>
+        </div>
+        <div class="col"><h3>In progress <span>3</span></h3>
+          <div class="card hl"><div class="id">TASK-102 <span class="chip ch-v">In progress</span></div><p>API Authentication</p>
+            <ul class="crit"><li><span class="ok">✓</span>Rejects requests with no token</li><li><span class="ok">✓</span>Rejects invalid tokens</li><li><span class="no">○</span>Token refresh endpoint</li></ul>
+            <div class="ft"><span class="chip ch-g">98.7% reconciled</span><span class="av">BR</span></div></div>
+          <div class="card"><div class="id">TASK-126</div><p>Rate limit login route</p><div class="ft"><span>Backend</span><span class="av">MO</span></div></div>
+        </div>
+        <div class="col"><h3>In review <span>2</span></h3>
+          <div class="card"><div class="id">TASK-110</div><p>Saved card payment</p><div class="ft"><span>Full stack</span><span class="av" style="background:#0891b2">AK</span></div></div>
+          <div class="card"><div class="id">TASK-114</div><p>Payment failure messages</p><div class="ft"><span>Frontend</span><span class="av">SN</span></div></div>
+        </div>
+        <div class="col"><h3>Done <span>11</span></h3>
+          <div class="card"><div class="id">TASK-097 <span class="ok">✓</span></div><p>User registration endpoint</p><div class="ft"><span>Backend</span><span class="av">MO</span></div></div>
+          <div class="card"><div class="id">TASK-099 <span class="ok">✓</span></div><p>Login form validation</p><div class="ft"><span>Frontend</span><span class="av" style="background:#0891b2">AK</span></div></div>
+          <div class="card"><div class="id">TASK-101 <span class="ok">✓</span></div><p>Password hashing</p><div class="ft"><span>Backend</span><span class="av">BR</span></div></div>
+        </div>
+      </div>
+      <div class="feed"><code>dc2663a</code><span>matched to TASK-102. 2 of 3 criteria found in the diff.</span><span style="margin-left:auto;color:#6b6785">Docs updated: Authentication</span></div>
+    </div>
+  </div>
+</div>
+<script>document.getElementById(location.hash.slice(1)||'code').style.display='block';document.body.style.zoom=String(1/window.devicePixelRatio)</script>
+</body></html>

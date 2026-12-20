@@ -1,0 +1,7 @@
+# The marketing site (wipit.dev) is open to search engines. The app (app.wipit.dev) is behind sign-in and marks
+# its pages noindex; /thanks is only reached after the contact form.
+User-agent: *
+Disallow: /thanks
+Allow: /
+
+Sitemap: https://wipit.dev/sitemap.xml
